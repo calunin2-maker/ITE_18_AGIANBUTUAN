@@ -31,18 +31,8 @@ curl -f http://localhost:3000/health/ready
 
 The first endpoint checks whether the API responds. The second returns HTTP 503 if the API cannot query PostgreSQL.
 
-## Implementation status
-
-- [x] Backend foundation and PostgreSQL readiness verified locally.
-- [x] Tourist registration, login, and profile verified locally.
-- [x] Provider registration, listing creation, and public browsing verified locally.
-- [ ] Direct bookings. API implemented. Windows verification and GitHub push pending.
-- [ ] External booking submission and provider verification.
-- [ ] Road disruption reporting, review, and service availability.
-- [ ] Affected bookings and rescheduling.
-- [ ] Simulated payments, feedback, and notifications.
-- [ ] End-to-end testing, frontend integration, and deployment.
-- [ ] Test a fix for the Prisma dependency audit warnings.
+See [API and deployment guide](API.md) for the workflow routes, administrator
+setup, frontend configuration, and the local integration test.
 
 ## Authentication
 
@@ -80,10 +70,11 @@ The list endpoints accept an optional `page` query parameter and return up to
   Send `serviceId`, `scheduledDate` (YYYY-MM-DD), and optionally
   `scheduledTime` (HH:mm, Butuan local time). The service must be active.
   The API records the listing price as the booking total.
-- `GET /bookings` lists a Tourist's own bookings or a Provider's bookings for
-  their listings. Use the optional `page` query parameter for 25 results per page.
+- `GET /bookings` lists a Tourist's own bookings, a Provider's bookings for
+  their listings, or all bookings for an Administrator. Use the optional
+  `page` query parameter for 25 results per page.
 - `GET /bookings/:id` returns one booking using the same ownership rules.
 
 These routes require the bearer token from login. Creating a pending booking
-does not reserve capacity or confirm payment. Provider confirmation and
-cancellation are pending.
+does not reserve capacity or confirm payment. The booking status route supports
+confirmation, cancellation, and completion.

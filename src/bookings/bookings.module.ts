@@ -1,5 +1,5 @@
 import {
-  BadRequestException, Body, Controller, Get, Module, NotFoundException, Param,
+  BadRequestException, Body, ConflictException, Controller, Get, Module, NotFoundException, Param,
   ParseUUIDPipe, Post, Query, Req, UnauthorizedException, UseGuards,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -9,7 +9,7 @@ import { Database, DatabaseModule } from '../database';
 import { bookingInput } from './booking-input';
 
 const bookingSelect = {
-  id: true, scheduledDate: true, scheduledTime: true, totalAmount: true,
+  id: true, scheduledDate: true, scheduledTime: true, scheduledLocation: true, totalAmount: true,
   bookingSource: true, createdAt: true, updatedAt: true,
   tourist: { select: { id: true, firstName: true, lastName: true } },
   status: { select: { name: true } },
@@ -38,6 +38,7 @@ function currentUser(request: AuthenticatedRequest) {
 function scope(request: AuthenticatedRequest): Prisma.BookingWhereInput {
   const user = currentUser(request);
   if (user.role === 'Tourist') return { touristId: user.id };
+  if (user.role === 'Administrator') return {};
   return { service: { provider: { userId: user.id } } };
 }
 
@@ -59,7 +60,12 @@ class BookingsController {
         FOR SHARE
       `;
       if (!listing) throw new NotFoundException('Active service not found');
-      return tx.booking.create({
+      const [block] = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM service_availability_blocks WHERE service_id=${input.serviceId}::uuid
+        AND ended_at IS NULL AND ${input.scheduledDate}::date BETWEEN starts_on AND ends_on LIMIT 1
+      `;
+      if (block) throw new ConflictException('Service is unavailable on the requested date');
+      const created = await tx.booking.create({
         data: {
           scheduledDate: input.scheduledDate, scheduledTime: input.scheduledTime,
           totalAmount: listing.price,
@@ -69,12 +75,16 @@ class BookingsController {
         },
         select: bookingSelect,
       });
+      await tx.$executeRaw`INSERT INTO notifications (recipient_user_id,title,message)
+        SELECT p.user_id,'New service booking','A tourist submitted a new booking.'
+        FROM services s JOIN providers p ON p.id=s.provider_id WHERE s.id=${input.serviceId}::uuid`;
+      return created;
     });
     return bookingResponse(booking);
   }
 
   @Get()
-  @Roles('Tourist', 'Provider')
+  @Roles('Tourist', 'Provider', 'Administrator')
   async list(@Req() request: AuthenticatedRequest, @Query('page') page: unknown) {
     if (page !== undefined && (typeof page !== 'string' || !/^[1-9]\d{0,3}$/.test(page))) {
       throw new BadRequestException('page must be an integer from 1 to 9999');
@@ -88,7 +98,7 @@ class BookingsController {
   }
 
   @Get(':id')
-  @Roles('Tourist', 'Provider')
+  @Roles('Tourist', 'Provider', 'Administrator')
   async get(@Req() request: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string) {
     const booking = await this.db.booking.findFirst({ where: { id, ...scope(request) }, select: bookingSelect });
     if (!booking) throw new NotFoundException('Booking not found');

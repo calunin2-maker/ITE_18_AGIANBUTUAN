@@ -97,6 +97,7 @@ model Booking {
   statusId      String        @map("booking_status_id") @db.Uuid
   status        BookingStatus @relation(fields: [statusId], references: [id], onDelete: Restrict)
   scheduledDate DateTime      @map("scheduled_date") @db.Date
+  scheduledLocation String?     @map("scheduled_location")
   scheduledTime DateTime?     @map("scheduled_time") @db.Time(0)
   totalAmount   Decimal       @map("total_amount") @db.Decimal(12, 2)
   bookingSource String        @default("SYSTEM") @map("booking_source") @db.VarChar(20)

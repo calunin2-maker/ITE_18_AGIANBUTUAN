@@ -10,7 +10,8 @@
     "start": "node --env-file-if-exists=.env dist/main.js",
     "dev": "node --env-file-if-exists=.env --watch --require ts-node/register src/main.ts",
     "db:migrate": "prisma migrate deploy",
-    "predev": "prisma generate"
+    "predev": "prisma generate",
+    "admin:create": "node --env-file-if-exists=.env scripts/create-admin.cjs"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",
@@ -27,5 +28,11 @@
     "prisma": "6.19.3",
     "ts-node": "10.9.2",
     "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.2",
+      "effect": "3.22.1"
+    }
   }
 }
