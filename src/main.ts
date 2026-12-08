@@ -3,6 +3,7 @@ import { Controller, Get, Module, ServiceUnavailableException } from '@nestjs/co
 import { NestFactory } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
 import { Database, DatabaseModule } from './database';
+import { ServicesModule } from './services/services.module';
 
 @Controller('health')
 class HealthController {
@@ -24,7 +25,7 @@ class HealthController {
   }
 }
 
-@Module({ imports: [DatabaseModule, AuthModule], controllers: [HealthController] })
+@Module({ imports: [DatabaseModule, AuthModule, ServicesModule], controllers: [HealthController] })
 class AppModule {}
 
 async function bootstrap(): Promise<void> {

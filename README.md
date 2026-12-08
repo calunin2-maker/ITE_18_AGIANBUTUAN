@@ -33,7 +33,10 @@ The first endpoint checks whether the API responds. The second returns HTTP 503 
 
 ## Implementation status
 
-The first migration creates roles, users and provider profiles, and seeds the Tourist, Provider and Administrator roles. Registration, login, and authenticated profiles are implemented. Service and booking APIs, external booking verification, disruption reporting, rescheduling, simulated payments, feedback and notifications are pending.
+The account migration seeds the Tourist, Provider and Administrator roles.
+Registration, login, authenticated profiles and provider service listings are
+implemented. Bookings, external booking verification, disruption reporting,
+rescheduling, simulated payments, feedback and notifications are pending.
 
 ## Authentication
 
@@ -49,3 +52,18 @@ The first migration creates roles, users and provider profiles, and seeds the To
 Future controllers can import `AuthModule` and use `@UseGuards(AccessGuard)`
 and `@Roles(...)` to restrict a route. They must also check record ownership
 where applicable. Role checks use the current database profile.
+
+## Provider services
+
+- `GET /services/types` lists available categories. The migration seeds
+  Accommodation, Food and Dining, Tours and Activities, and Transportation.
+- `GET /services` and `GET /services/:id` return active listings publicly.
+- `GET /services/mine` returns the signed-in provider's listings, including inactive ones.
+- `POST /services` creates a listing for the signed-in provider. Send JSON with
+  `serviceTypeId`, `name`, `description`, `location`, and `price` (a decimal string
+  such as `"1250.00"`). The optional `isActive` defaults to `true`.
+- `PATCH /services/:id` accepts changes to those fields from the owner. Set
+  `isActive` to `false` to hide a listing.
+
+The list endpoints accept an optional `page` query parameter and return up to
+25 listings per page. Provider routes require the bearer token from login.
