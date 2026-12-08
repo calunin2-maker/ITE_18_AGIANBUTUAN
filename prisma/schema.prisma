@@ -28,6 +28,7 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   provider     Provider?
+  bookings     Booking[]
 
   @@index([roleId])
   @@map("users")
@@ -70,8 +71,40 @@ model Service {
   createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  bookings      Booking[]
+
   @@index([providerId])
   @@index([serviceTypeId])
   @@index([isActive, createdAt, id])
   @@map("services")
+}
+
+model BookingStatus {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String    @unique @db.VarChar(50)
+  description String?
+  bookings    Booking[]
+
+  @@map("booking_statuses")
+}
+
+model Booking {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  touristId     String        @map("tourist_id") @db.Uuid
+  tourist       User          @relation(fields: [touristId], references: [id], onDelete: Restrict)
+  serviceId     String        @map("service_id") @db.Uuid
+  service       Service       @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  statusId      String        @map("booking_status_id") @db.Uuid
+  status        BookingStatus @relation(fields: [statusId], references: [id], onDelete: Restrict)
+  scheduledDate DateTime      @map("scheduled_date") @db.Date
+  scheduledTime DateTime?     @map("scheduled_time") @db.Time(0)
+  totalAmount   Decimal       @map("total_amount") @db.Decimal(12, 2)
+  bookingSource String        @default("SYSTEM") @map("booking_source") @db.VarChar(20)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([touristId, createdAt, id])
+  @@index([serviceId, createdAt, id])
+  @@index([statusId])
+  @@map("bookings")
 }

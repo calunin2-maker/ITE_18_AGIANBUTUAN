@@ -33,10 +33,16 @@ The first endpoint checks whether the API responds. The second returns HTTP 503 
 
 ## Implementation status
 
-The account migration seeds the Tourist, Provider and Administrator roles.
-Registration, login, authenticated profiles and provider service listings are
-implemented. Bookings, external booking verification, disruption reporting,
-rescheduling, simulated payments, feedback and notifications are pending.
+- [x] Backend foundation and PostgreSQL readiness verified locally.
+- [x] Tourist registration, login, and profile verified locally.
+- [x] Provider registration, listing creation, and public browsing verified locally.
+- [ ] Direct bookings. API implemented. Windows verification and GitHub push pending.
+- [ ] External booking submission and provider verification.
+- [ ] Road disruption reporting, review, and service availability.
+- [ ] Affected bookings and rescheduling.
+- [ ] Simulated payments, feedback, and notifications.
+- [ ] End-to-end testing, frontend integration, and deployment.
+- [ ] Test a fix for the Prisma dependency audit warnings.
 
 ## Authentication
 
@@ -67,3 +73,17 @@ where applicable. Role checks use the current database profile.
 
 The list endpoints accept an optional `page` query parameter and return up to
 25 listings per page. Provider routes require the bearer token from login.
+
+## Direct bookings
+
+- `POST /bookings` creates a pending booking for the signed-in Tourist.
+  Send `serviceId`, `scheduledDate` (YYYY-MM-DD), and optionally
+  `scheduledTime` (HH:mm, Butuan local time). The service must be active.
+  The API records the listing price as the booking total.
+- `GET /bookings` lists a Tourist's own bookings or a Provider's bookings for
+  their listings. Use the optional `page` query parameter for 25 results per page.
+- `GET /bookings/:id` returns one booking using the same ownership rules.
+
+These routes require the bearer token from login. Creating a pending booking
+does not reserve capacity or confirm payment. Provider confirmation and
+cancellation are pending.

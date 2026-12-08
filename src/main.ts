@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Controller, Get, Module, ServiceUnavailableException } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
+import { BookingsModule } from './bookings/bookings.module';
 import { Database, DatabaseModule } from './database';
 import { ServicesModule } from './services/services.module';
 
@@ -25,7 +26,7 @@ class HealthController {
   }
 }
 
-@Module({ imports: [DatabaseModule, AuthModule, ServicesModule], controllers: [HealthController] })
+@Module({ imports: [DatabaseModule, AuthModule, ServicesModule, BookingsModule], controllers: [HealthController] })
 class AppModule {}
 
 async function bootstrap(): Promise<void> {
